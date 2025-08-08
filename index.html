@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Galerie produits — Clair / Sombre (CFA)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#fff; --text:#0f1724; --muted:#6b7280; --accent:#2563eb; --glass:rgba(255,255,255,0.6);
+    }
+    :root[data-theme="dark"]{
+      --bg:#071024; --card:linear-gradient(180deg,#0b1220,#08101a); --text:#e6eef8; --muted:#9aa6b2; --accent:#7c86ff; --glass:rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;padding:28px;font-family:Inter, system-ui, Arial;background:var(--bg);color:var(--text);transition:background .35s ease,color .25s ease;
+      -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .theme-toggle{background:var(--card);border:1px solid rgba(0,0,0,0.06);padding:8px 12px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}
+
+    .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(2,6,23,0.06);overflow:hidden;min-height:340px;display:flex;flex-direction:column;gap:12px;transform-origin:center;transition:transform .36s cubic-bezier(.2,.9,.2,1),box-shadow .36s ease,filter .36s ease,opacity .45s ease}
+    .card .media{height:180px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(135deg,rgba(37,99,235,0.06),transparent)}
+    .card img{width:100%;height:100%;object-fit:cover;display:block}
+    .ribbon{position:absolute;left:12px;top:12px;background:var(--accent);color:white;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px}
+
+    .title{font-weight:700;margin:0}
+    .desc{color:var(--muted);font-size:13px;margin:0}
+
+    .price-row{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+    .price{font-weight:800}
+    .btn{background:transparent;border:0;padding:8px 12px;border-radius:10px;cursor:pointer;color:var(--accent);font-weight:700}
+
+    /* hover + subtle 3D */
+    .card:hover{transform:translateY(-10px) scale(1.02);box-shadow:0 24px 60px rgba(2,6,23,0.18);filter:contrast(1.02)}
+
+    /* entry fade */
+    .fade-in{opacity:0;transform:translateY(18px);animation:fadeInUp .6s forwards}
+    @keyframes fadeInUp{to{opacity:1;transform:translateY(0)}}
+
+    @media (max-width:520px){body{padding:16px}.card .media{height:150px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Galerie produits</h1>
+        <p class="lead">3 cartes · Survol • Basculer thème clair/sombre · Animations de fondu</p>
+      </div>
+      <div>
+        <button id="themeToggle" class="theme-toggle" aria-pressed="false">🌙 Mode sombre</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="gallery" class="grid" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <script>
+    // Produits (prix en FCFA)
+    const products = [
+      {id:1,name:'Écouteurs Aura',desc:'Son clair, embouts confort. Jusqu\'à 30 h.',price:'29 990 CFA',badge:'Best-seller',img:'https://picsum.photos/seed/aura/800/600'},
+      {id:2,name:'Sac à dos Transit',desc:'Compartiment PC, résistant, design urbain.',price:'54 900 CFA',badge:'Nouveauté',img:'https://picsum.photos/seed/transit/800/600'},
+      {id:3,name:'Lampe Halo',desc:'Lumière douce, intensité réglable, USB‑C.',price:'39 000 CFA',badge:'Coup de cœur',img:'https://picsum.photos/seed/halo/800/600'}
+    ];
+
+    const gallery = document.getElementById('gallery');
+
+    products.forEach((p, idx) => {
+      const card = document.createElement('article');
+      card.className = 'card fade-in';
+      card.style.animationDelay = (idx * 120) + 'ms';
+      card.innerHTML = `
+        <div class="media">
+          <div class="ribbon">${p.badge}</div>
+          <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/800x600?text=Image+indisponible'">
+        </div>
+        <div>
+          <h3 class="title">${p.name}</h3>
+          <p class="desc">${p.desc}</p>
+        </div>
+        <div class="price-row">
+          <div class="price">${p.price}</div>
+          <button class="btn" aria-label="Ajouter ${p.name}">Ajouter</button>
+        </div>
+      `;
+
+      // pointer-based parallax while hovering
+      card.addEventListener('pointermove', (e)=>{
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `translateY(-6px) scale(1.01) rotateX(${ -py*3 }deg) rotateY(${ px*3 }deg)`;
+      });
+      card.addEventListener('pointerleave', ()=>{ card.style.transform = ''; });
+
+      gallery.appendChild(card);
+    });
+
+    // Theme toggle
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('theme');
+    function applyTheme(t){
+      if(t==='dark'){ root.setAttribute('data-theme','dark'); toggle.textContent='☀️ Mode clair'; toggle.setAttribute('aria-pressed','true'); }
+      else { root.removeAttribute('data-theme'); toggle.textContent='🌙 Mode sombre'; toggle.setAttribute('aria-pressed','false'); }
+    }
+    applyTheme(saved || 'light');
+    toggle.addEventListener('click', ()=>{ const isDark = root.getAttribute('data-theme')==='dark'; const n = isDark? 'light':'dark'; applyTheme(n); localStorage.setItem('theme',n); toggle.animate([{transform:'scale(1)'},{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:220}); });
+
+    // Keyboard shortcut: T
+    window.addEventListener('keydown', (e)=>{ if(e.key.toLowerCase()==='t') toggle.click(); });
+  </script>
+</body>
+</html>
